@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Making a trail</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+</body>
+<script>
+    let trailArray = [];
+    let trailAmount = 25;
+    let trailPosition = 0;
+    let rate = 0.1;
+
+    for (let i = 0; i < trailAmount; i++){
+        let trailDiv = document.createElement('div');
+        trailDiv.className = 'trail';
+        trailDiv.style.opacity = '0';
+        document.body.append(trailDiv);
+
+        trailArray.push(trailDiv);
+    }
+
+    let mousePositionLeft = 0;
+    let mousePositionTop = 0; 
+
+    window.addEventListener('mousemove', moveTrail);
+
+    function moveTrail(event){
+        mousePositionLeft = (event.clientX - 15);
+        mousePositionTop = (event.clientY - 15);
+
+        trailArray[trailPosition].style.top = mousePositionTop + 'px';
+        trailArray[trailPosition].style.left = mousePositionLeft + 'px';
+        trailArray[trailPosition].style.opacity = '1';
+
+        trailPosition++;
+        if (trailPosition > trailAmount - 1) trailPosition = 0;
+    }
+
+    function callFrame(){
+        for ( let trailDiv of trailArray) {
+            let opacity = Number(trailDiv.style.opacity);
+
+            if (opacity <= 0){
+                continue;
+            }
+            trailDiv.style.opacity = String(Math.max(opacity - rate, 0));
+        }
+
+        requestAnimationFrame(callFrame);
+    }
+    requestAnimationFrame(callFrame);
+</script>
+</html>

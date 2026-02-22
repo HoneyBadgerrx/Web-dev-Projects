@@ -1,0 +1,11 @@
+a {
+    color: red;
+}
+.trail {
+    background-color: black;
+    height: 30px;
+    width: 30px;
+    border-radius: 50%;
+    position: absolute;
+    /* animation-duration: 50s; */
+}

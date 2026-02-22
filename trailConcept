@@ -1,0 +1,179 @@
+// First attempt at fading trails
+<script>
+    // seems to be computationally expensive
+    document.addEventListener('mousemove', createTrail);
+    let flag = true;
+
+    function createTrail(event){
+        if (!flag){
+            return;
+        }
+        let trailDiv = document.createElement('div');
+        trailDiv.className = 'trail';
+        document.body.append(trailDiv);
+
+        trailDiv.style.left = event.clientX + 'px';
+        trailDiv.style.top = event.clientY + 'px';
+        // console.log(event);
+        flag = false;
+        setTimeout(() => flag = true, 100);
+    }
+</script>
+
+// Another trail method
+<script>
+    let trailDiv = document.createElement('div');
+    trailDiv.className = 'trail';
+    document.body.appendChild(trailDiv);
+    let mousePositionLeft = '0px';
+    let mousePositionTop = '0px'; 
+
+    window.addEventListener('mousemove', moveTrail);
+
+    function moveTrail(event){
+        mousePositionLeft = (event.clientX - 15) + 'px';
+        mousePositionTop = (event.clientY - 15) + 'px';
+    }
+    function callFrame(){
+        trailDiv.style.left = mousePositionLeft;
+        trailDiv.style.top = mousePositionTop;
+        requestAnimationFrame(callFrame);
+    }
+    requestAnimationFrame(callFrame);
+</script>
+
+// Simplest trail implementation
+<script>
+    let trailDiv = document.createElement('div');
+    trailDiv.className = 'trail';
+    document.body.appendChild(trailDiv);
+
+    window.addEventListener('mousemove', (event) => {
+        trailDiv.style.left = (event.clientX - 15) + 'px';
+        trailDiv.style.top = (event.clientY - 15) + 'px';
+    });
+</script>
+
+// Single trail with rate
+<script>
+    let trailDiv = document.createElement('div');
+    trailDiv.className = 'trail';
+    document.body.appendChild(trailDiv);
+
+    let mousePositionLeft = 0;
+    let mousePositionTop = 0; 
+
+    window.addEventListener('mousemove', moveTrail);
+
+    function moveTrail(event){
+        mousePositionLeft = (event.clientX - 15);
+        mousePositionTop = (event.clientY - 15);
+    }
+    function callFrame(){
+        let rate = 0.1;
+
+        let rect = trailDiv.getBoundingClientRect();
+        let left = rect.left;
+        let top = rect.top;
+
+        let newLeft = left + (mousePositionLeft - left) * rate;
+        let newTop = top + (mousePositionTop - top) * rate;
+
+        trailDiv.style.left = newLeft + 'px';
+        trailDiv.style.top = newTop + 'px';
+
+        requestAnimationFrame(callFrame);
+    }
+    requestAnimationFrame(callFrame);
+</script>
+
+//Multiple trails
+<script>
+    let trailList = [];
+    colorList = ['purple', 'blue', 'red', 'yellow'];
+
+    for (let i=0; i < 3; i++){
+        let trailDiv = document.createElement('div');
+        trailDiv.className = 'trail';
+        trailDiv.style.backgroundColor = colorList[Math.floor(Math.random() * colorList.length)];
+        document.body.appendChild(trailDiv);
+        trailList.push({trail: trailDiv, rate: 0.1 - (i * 0.02)})
+    }
+
+    let mousePositionLeft = 0;
+    let mousePositionTop = 0; 
+
+    window.addEventListener('mousemove', moveTrail);
+
+    function moveTrail(event){
+        mousePositionLeft = (event.clientX - 15);
+        mousePositionTop = (event.clientY - 15);
+    }
+    function callFrame(){
+        for (trailItem of trailList) {
+            let trailDiv = trailItem.trail;
+            let rate = trailItem.rate;
+
+            let rect = trailDiv.getBoundingClientRect();
+            let left = rect.left;
+            let top = rect.top;
+
+            let newLeft = left + (mousePositionLeft - left) * rate;
+            let newTop = top + (mousePositionTop - top) * rate;
+
+            trailDiv.style.left = newLeft + 'px';
+            trailDiv.style.top = newTop + 'px';
+        }
+
+        requestAnimationFrame(callFrame);
+    }
+    requestAnimationFrame(callFrame);
+</script>
+
+// My favourite trail
+<script>
+    let trailArray = [];
+    let trailAmount = 25;
+    let trailPosition = 0;
+    let rate = 0.1;
+
+    for (let i = 0; i < trailAmount; i++){
+        let trailDiv = document.createElement('div');
+        trailDiv.className = 'trail';
+        trailDiv.style.opacity = '0';
+        document.body.append(trailDiv);
+
+        trailArray.push(trailDiv);
+    }
+
+    let mousePositionLeft = 0;
+    let mousePositionTop = 0; 
+
+    window.addEventListener('mousemove', moveTrail);
+
+    function moveTrail(event){
+        mousePositionLeft = (event.clientX - 15);
+        mousePositionTop = (event.clientY - 15);
+
+        trailArray[trailPosition].style.top = mousePositionTop + 'px';
+        trailArray[trailPosition].style.left = mousePositionLeft + 'px';
+        trailArray[trailPosition].style.opacity = '1';
+
+        trailPosition++;
+        if (trailPosition > trailAmount - 1) trailPosition = 0;
+    }
+
+    function callFrame(){
+        for ( let trailDiv of trailArray) {
+            let opacity = Number(trailDiv.style.opacity);
+
+            if (opacity <= 0){
+                continue;
+            }
+            trailDiv.style.opacity = String(Math.max(opacity - rate, 0));
+        }
+
+        requestAnimationFrame(callFrame);
+    }
+    requestAnimationFrame(callFrame);
+</script>
